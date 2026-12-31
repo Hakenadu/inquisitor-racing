@@ -26,6 +26,7 @@ var ui: CanvasLayer
 var last_beep := 9
 var intro := 0.0
 var icam: Camera3D
+var slow_n := 0.0
 
 func start(att := false) -> void:
 	attract = att
@@ -261,8 +262,17 @@ func _finish() -> void:
 	if not is_inside_tree(): return
 	var rs := load("res://scripts/results.gd").new() as Control; rs.race = self; ui.add_child(rs)
 
-func _process(dt: float) -> void:
+## Senkt die Renderauflösung schrittweise, wenn die Bildrate dauerhaft unter 50 fällt
+func _dynres(dt: float) -> void:
+	if views.is_empty() or not running or clock < 3.0 or G.args.has("test"): return
+	slow_n = maxf(0, slow_n + (dt if dt > .02 else -dt))
+	if slow_n > 1.2 and views[0].scaling_3d_scale > .5:
+		slow_n = 0
+		for v in views: v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; v.scaling_3d_scale = maxf(.5, v.scaling_3d_scale - .12)
+
+func _process(_dt: float) -> void:
 	var tm: float = Time.get_ticks_msec() * .001
+	_dynres(_dt)
 	for b in track.boxes: b.node.basis = track.basis_at(b.i) * Basis(Vector3(.3, 1, .2).normalized(), tm * 1.8 + b.i); b.node.position = track.point(b.i, b.x, 1.4 + sin(tm * 2 + b.x) * .15)
 	if attract and karts.size():
 		var c := fmod(tm, 27.0); var k: Kart = order()[0]; var shot := int(c / 9.0)

@@ -91,6 +91,7 @@ func _draw() -> void:
 			if on: draw_rect(Rect2(x + 10, y - 38, w - 20, 68), Color(pc, .2)); draw_rect(Rect2(x + 10, y - 38, w - 20, 68), pc, false, 2)
 			draw_string(fu, Vector2(x + 22, y - 14), ROWS[r], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(1, 1, 1, .5)); ctext(fb, x, w, y + 18, ("◄  %s  ►" if on else "%s") % cur[r].name, 36, Color.WHITE if on else Color(.82, .78, .76))
 		ctext(fu, x, w, 616 - 14, cur[p.row].sub, 22, Color(1, .8, .5, .85))
+		if KartModel.missing(["driver", "kart", "wheel"][p.row], cur[p.row].id): ctext(fu, x, w, 200, "3D-Modell folgt (Platzhalter)", 24, Color(1, .35, .25))
 		var st := G.stats(p.d, p.k, p.w); var j := 0
 		for q in LBL:
 			var y := 852 + j * 24; draw_string(fu, Vector2(x + 30, y), LBL[q], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(1, 1, 1, .75)); draw_rect(Rect2(x + 130, y - 13, w - 165, 11), Color(1, 1, 1, .1)); draw_rect(Rect2(x + 130, y - 13, (w - 165) * st[q] / 5.0, 11), pc); j += 1

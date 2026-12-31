@@ -18,6 +18,8 @@ static func scene(kind: String, id: String) -> PackedScene:
 	if not cache.has(p): cache[p] = load(p)
 	return cache[p]
 
+static func missing(kind: String, id: String) -> bool: return not ResourceLoader.exists("res://models/%s_%s.glb" % [id, kind])
+
 static func conf(kind: String, id: String) -> Dictionary:
 	var c: Dictionary = G.setup[kind]; return c.get(id, c.novacorp)
 

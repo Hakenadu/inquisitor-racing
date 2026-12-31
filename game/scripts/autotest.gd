@@ -9,6 +9,7 @@ func _ready() -> void:
 	G.field = 8; G.level = int(a.get("level", "1")); G.music = false
 	for i in n: G.players.append({dev = -5, d = (i + int(a.get("d", "0"))) % 5, k = (i + int(a.get("k", a.get("d", "0")))) % 5, w = (i + int(a.get("w", a.get("d", "0")))) % 5})
 	if a.test == "menu": _menu(); return
+	if a.test == "flow": _flow(); return
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	r = Race.new(); get_parent().add_child.call_deferred(r); await r.ready; r.bot = true; r.start(a.has("attract"))
 	if a.test == "sim": _sim()
@@ -38,6 +39,11 @@ func _shot() -> void:
 			for q in r.karts: q.reset_physics_interpolation()
 			await RenderingServer.frame_post_draw
 		get_window().get_texture().get_image().save_png("%s_%s.png" % [G.args.get("out", "/tmp/shot"), at[i]]); print("shot ", at[i], " v=", k.speed, " zeit=", k.time); i += 1
+	if G.args.has("results"):
+		for q in r.karts: q.finished = true; q.time = 170 + q.rank * 1.7; q.best_lap = 55 + q.num * .3
+		r.ended = true; var c := load("res://scripts/results.gd").new() as Control; c.race = r; c.t = 3; r.ui.add_child(c)
+		for f in 3: await RenderingServer.frame_post_draw
+		get_window().get_texture().get_image().save_png("/tmp/res.png")
 	get_tree().quit()
 func _menu() -> void:
 	var m := get_parent()
@@ -45,3 +51,33 @@ func _menu() -> void:
 	else: m.go("select")
 	for f in int(G.args.get("frames", "25")): await RenderingServer.frame_post_draw
 	get_window().get_texture().get_image().save_png(G.args.get("out", "/tmp/menu") + ".png"); get_tree().quit()
+
+func _btn(dev: int, b: int, down := true) -> void:
+	var e := InputEventJoypadButton.new(); e.device = dev; e.button_index = b; e.pressed = down; Input.parse_input_event(e)
+func _press(dev: int, b: int) -> void:
+	_btn(dev, b); await get_tree().create_timer(.05).timeout; _btn(dev, b, false); await get_tree().create_timer(.05).timeout
+func _wait(m: Node, s: String) -> void:
+	var n := 0
+	while m.state != s and n < 600: n += 1; await get_tree().process_frame
+	print("Zustand ", m.state, " (erwartet ", s, ")")
+## Kompletter Durchlauf mit vier simulierten Controllern
+func _flow() -> void:
+	var m := get_parent(); G.players = []; m.go("title"); await _wait(m, "title")
+	await _press(0, JOY_BUTTON_A); await _wait(m, "select"); var s: Control
+	for c in m.over.get_children(): if c.has_method("_join"): s = c
+	for d in 4: await _press(d, JOY_BUTTON_A)
+	print("beigetreten ", s.ps.size())
+	await _press(1, JOY_BUTTON_DPAD_RIGHT); await _press(1, JOY_BUTTON_DPAD_DOWN); await _press(1, JOY_BUTTON_DPAD_LEFT); await _press(2, JOY_BUTTON_DPAD_UP); await _press(2, JOY_BUTTON_DPAD_RIGHT)
+	for p in s.ps: print("Gerät ", p.dev, " Fahrer ", p.d, " Kart ", p.k, " Reifen ", p.w)
+	for d in 4: await _press(d, JOY_BUTTON_A)
+	await _press(0, JOY_BUTTON_A); await _wait(m, "race"); r = m.cur
+	print("Karts ", r.karts.size(), " Ansichten ", r.views.size())
+	for d in 3: _btn(d, JOY_BUTTON_A)
+	r.count = .3; await get_tree().create_timer(3.0).timeout
+	for h in r.humans: print("P", h.pid + 1, " Tempo ", snappedf(h.speed, .1))
+	await _press(3, JOY_BUTTON_START); var t0 := r.clock; await get_tree().create_timer(.5).timeout; print("Pause hält Uhr an: ", r.clock == t0, " pausiert ", get_tree().paused)
+	await _press(3, JOY_BUTTON_A); await get_tree().create_timer(.3).timeout; print("weiter: ", r.clock > t0)
+	for h in r.humans: h.lap = G.laps; h.idx = posmod(r.track.start_i - 30, r.track.N); h.place(h.idx, 0); h.lap = G.laps; h.vel = h.dir * 60
+	await get_tree().create_timer(5.5).timeout; print("beendet ", r.ended, " Plätze ", r.humans.map(func(h): return [h.pid, h.rank, h.finished]))
+	if G.args.has("out"): await RenderingServer.frame_post_draw; get_window().get_texture().get_image().save_png(G.args.out)
+	await _press(0, JOY_BUTTON_DPAD_DOWN); await _press(0, JOY_BUTTON_A); await _wait(m, "select"); await _press(0, JOY_BUTTON_B); await get_tree().create_timer(.5).timeout; print("Ende ohne Absturz"); get_tree().quit()

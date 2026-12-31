@@ -33,6 +33,7 @@ func build() -> void:
 
 func _env() -> void:
 	var q: int = G.quality
+	if G.players.size() >= 3 and not race.attract and q == 2: q = 1      # drei und vier Ansichten: teure Effekte sparen
 	env = Environment.new(); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noi", noi)
 	var sk := Sky.new(); sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_128; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY; env.sky = sk; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 1.5; env.ambient_light_sky_contribution = .75; env.ambient_light_color = Color(.42, .3, .38)

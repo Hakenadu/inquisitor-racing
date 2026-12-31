@@ -1,0 +1,26 @@
+INQUISITOR RACING - Demostrecke "Kathedralenring"
+
+START
+  Linux:    tar xzf InquisitorRacing.tar.gz && ./InquisitorRacing/InquisitorRacing.x86_64
+  Windows:  entpacken, InquisitorRacing.exe starten (die .pck muss daneben liegen)
+  Braucht eine Grafikkarte mit Vulkan. Controller am besten vor dem Start anschließen.
+
+CONTROLLER (Xbox / PlayStation)
+  Lenken        Linker Stick oder Steuerkreuz
+  Gas           RT / R2 oder A / Kreuz
+  Bremse        LT / L2 oder B / Kreis
+  Drift         RB / R1 halten + lenken; Funken blau > orange > pink = stärkerer Boost beim Loslassen
+  Trick         RB / R1 in der Luft = Boost bei der Landung
+  Gegenstand    X / Quadrat oder LB / L1
+  Zurückschauen Y / Dreieck
+  Pause         Start / Options
+
+TASTATUR
+  Spieler A: WASD, Leertaste Drift/Trick, E Gegenstand, Q zurückschauen
+  Spieler B: Pfeile, Umschalt Drift/Trick, Enter Gegenstand, Rücktaste zurückschauen
+  Esc: Pause
+
+TIPPS
+  Raketenstart: bei "2" Gas geben und halten. Nicht schon bei "3".
+  Windschatten: dicht hinter einem Gegner fahren.
+  Ruckelt es: im Titelmenü "Grafik" senken. Im Rennen sinkt die Auflösung bei Bedarf automatisch.
