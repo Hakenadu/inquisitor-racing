@@ -108,7 +108,7 @@ func give_boost(sec: float) -> void:
 func hit(power := 1.0) -> void:
 	if shield_t > 0.0: shield_t = 0.0; fx.pop(Color(.3, .8, 1)); return
 	if spin_t > 0.0 or dead_t > 0.0 or finished: return
-	spin_t = 1.1 * power; drift_dir = 0; charge = 0; boost_t = 0; vel *= .4; shake = 1.5; fx.pop(Color(1, .5, .1))
+	spin_t = 1.1 * power; drift_dir = 0; charge = 0; boost_t = 0; vel *= .4 if grounded else 1.0; shake = 1.5; fx.pop(Color(1, .5, .1))
 	if pid >= 0: Sfx.play("hit"); G.buzz(dev, 1, 1, .5)
 
 func controls(dt: float) -> void:

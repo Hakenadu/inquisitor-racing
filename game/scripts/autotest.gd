@@ -9,6 +9,7 @@ func _ready() -> void:
 	G.field = 8; G.level = int(a.get("level", "1")); G.music = false
 	for i in n: G.players.append({dev = -5, d = (i + int(a.get("d", "0"))) % 5, k = (i + int(a.get("k", a.get("d", "0")))) % 5, w = (i + int(a.get("w", a.get("d", "0")))) % 5})
 	if a.test == "menu": _menu(); return
+	if a.test == "model": _model(); return
 	if a.test == "flow": _flow(); return
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	r = Race.new(); get_parent().add_child.call_deferred(r); await r.ready; r.bot = true; r.start(a.has("attract"))
@@ -81,3 +82,22 @@ func _flow() -> void:
 	await get_tree().create_timer(5.5).timeout; print("beendet ", r.ended, " Plätze ", r.humans.map(func(h): return [h.pid, h.rank, h.finished]))
 	if G.args.has("out"): await RenderingServer.frame_post_draw; get_window().get_texture().get_image().save_png(G.args.out)
 	await _press(0, JOY_BUTTON_DPAD_DOWN); await _press(0, JOY_BUTTON_A); await _wait(m, "select"); await _press(0, JOY_BUTTON_B); await get_tree().create_timer(.5).timeout; print("Ende ohne Absturz"); get_tree().quit()
+
+## Modellkontrolle: --sets=thron,hammer oder fahrer:kart:reifen ; je Zeile vier Ansichten
+func _model() -> void:
+	await get_tree().process_frame; var w := get_window(); w.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED; var sets := str(G.args.sets).split(","); var c := Vector2(w.size) / Vector2(4, sets.size())
+	for r0 in sets.size():
+		var q := sets[r0].split(":"); if q.size() == 1: q = PackedStringArray([q[0], q[0], q[0]])
+		var wd: World3D = null
+		for v in 4:
+			var b := SubViewportContainer.new(); b.position = Vector2(c.x * v, c.y * r0); b.size = c; b.stretch = true; get_parent().add_child(b); var sv := SubViewport.new(); sv.msaa_3d = Viewport.MSAA_4X
+			if wd == null: wd = World3D.new()
+			sv.world_3d = wd; b.add_child(sv)
+			if v == 0:
+				var km := KartModel.new(); sv.add_child(km); km.build(q[0], q[1], q[2])
+				var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-45, 150, 0); l.light_energy = 1.3; l.shadow_enabled = true; sv.add_child(l)
+				var g := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(9, 9); g.mesh = pm; sv.add_child(g)
+			var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = 3.6; var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(.35, .38, .42); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color.WHITE; e.ambient_light_energy = .7; cam.environment = e
+			sv.add_child(cam); cam.look_at_from_position([Vector3(4, 3, -6), Vector3(8, .9, 0), Vector3(0, .9, -8), Vector3(0, 3, 8)][v] + Vector3(0, .4, 0), Vector3(0, 1.1, 0))
+	for f in 4: await RenderingServer.frame_post_draw
+	w.get_texture().get_image().save_png(G.args.out); get_tree().quit()

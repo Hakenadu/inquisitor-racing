@@ -60,6 +60,7 @@ func _ready() -> void:
 	shield = MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 1.9; sm.height = 3.2; shield.mesh = sm; shield.position.y = .9
 	var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/shield.gdshader"); shield.material_override = mt; shield.visible = false; shield.cast_shadow = 0; add_child(shield)
 	under = OmniLight3D.new(); under.light_color = kart.col; under.omni_range = 5; under.light_energy = 1.6; under.position = Vector3(0, .5, 0); under.distance_fade_enabled = true; under.distance_fade_begin = 60; add_child(under)
+	var rim := OmniLight3D.new(); rim.position = Vector3(0, 3.0, 3.4); rim.omni_range = 7.5; rim.light_energy = 2.6; rim.light_color = Color(1, .9, .82); rim.light_specular = .4; rim.light_volumetric_fog_energy = 0; rim.distance_fade_enabled = true; rim.distance_fade_begin = 50; add_child(rim)   # hebt dunkle Karts vom Hintergrund ab
 	if G.quality >= 1:
 		var hl := SpotLight3D.new(); hl.spot_range = 38; hl.spot_angle = 32; hl.light_energy = 5; hl.light_color = Color(1, .93, .82); hl.position = Vector3(0, 1.1, -1.6); hl.rotation_degrees.x = -7
 		hl.distance_fade_enabled = true; hl.distance_fade_begin = 90; add_child(hl)
